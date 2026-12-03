@@ -2,7 +2,11 @@
 
 The CSE never infers. Everything here is what a real device would do:
 
-    1. read its <modelDeployment>
+    1. read its <modelDeployment>, and run the model only if its status is
+       running. A new deployment starts as "deployed" (mds = 0); it becomes
+       "running" (mds = 1) when ANOTHER application sends the run command,
+       modelCommand (mcmd) = 1. 05_deploy.py prints that request. The device
+       never sends it itself -- it follows the status, it does not set it.
     2. RETRIEVE the model by moid -- which is a resourceID, so the URL is
        GET /<ri>, not GET /Mobius/<ri>
     3. pick a runtime from the model's platform string. If it does not know that
@@ -10,7 +14,6 @@ The CSE never infers. Everything here is what a real device would do:
     4. build the input in the order the inputDescriptor gives
     5. infer
     6. write the result to outputResource as a <contentInstance>
-    7. tell the CSE it is running: modelCommand = 1
 
 Run with --wrong-order to see what a mis-declared inputDescriptor costs: the
 device swaps the two features, nothing raises, the CSE stores the answer with
@@ -56,6 +59,15 @@ def main():
     print(f"  mds (modelStatus) = {dpm['mds']}  (0 = deployed, 1 = running, 2 = stopped)")
     print(f"  moid = {dpm['moid']}")
     print("  (mcmd is never in a response -- modelCommand is write-only)")
+    if dpm["mds"] != 1:
+        status = {0: "deployed", 2: "stopped"}.get(dpm["mds"], str(dpm["mds"]))
+        raise SystemExit(
+            f"\n[WAIT] The deployment is {status} (mds = {dpm['mds']}), not running.\n"
+            f"  The device runs its model only after another application sends the\n"
+            f"  run command: UPDATE the <modelDeployment> with modelCommand (mcmd) = 1.\n"
+            f"  05_deploy.py printed that request. Send it, then run this script again.\n"
+        )
+    print("  running -- the run command has been sent, so the device starts the model")
 
     m.banner("Step 6b - RETRIEVE the model by moid")
     print(f"  GET /{dpm['moid']}      <- unstructured: moid is a resourceID, not a path")
@@ -102,15 +114,6 @@ def main():
     m.must(resp, "store inference result")
     print(f"  stored: {json.dumps(result)}")
     print(f"  as {dpm['our']}/{resp.body['m2m:cin']['rn']}   RSC {resp.rsc}")
-
-    m.banner("Step 6g - report that the model is running")
-    upd = m.update(deployment, {"m2m:dpm": {"mcmd": 1}})
-    m.must(upd, "set modelCommand = 1", expect="2004")
-    print(f"  mds (modelStatus) is now {upd.body['m2m:dpm']['mds']}  (1 = running)")
-    counters = m.must(m.retrieve(state["deploy_list"]), "retrieve list",
-                      expect="2000").body["m2m:mdp"]
-    print(f"  list counters: ndm={counters['ndm']} nrm={counters['nrm']} "
-          f"nsm={counters['nsm']}")
 
     m.banner("Step 6 done - the loop is closed")
     print("  sensors -> dataset -> model -> deployment -> inference -> oneM2M resource")

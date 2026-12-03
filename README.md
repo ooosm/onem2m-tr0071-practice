@@ -66,13 +66,17 @@ Point the scripts at your CSE:
 ```bash
 export CSE_URL=http://127.0.0.1:7599      # your CSE
 export CSE_BASE=Mobius                    # CSEBase resourceName
-export ONEM2M_ORIGIN=CAdmin               # the CSE administrator identity
+export ONEM2M_ORIGIN=SM1                  # your CSE administrator identity
 ```
+
+**`SM1` is a sample — change it.** Set `ONEM2M_ORIGIN` to the `cse.admin` value
+in your mobius4 `config/local.json`. If you leave it unset, the scripts fall
+back to `CAdmin`, which works only if that is what your CSE is configured with.
 
 ### Why the administrator identity?
 
 `<dataset>` and `<datasetFragment>` are created by the CSE itself, under the
-administrator identity. A resource with no `accessControlPolicyIDs` is readable
+administrator identity (`cse.admin` in your mobius4 configuration). A resource with no `accessControlPolicyIDs` is readable
 only by whoever created it, and `<dataset>` cannot be updated afterwards to
 attach a policy. So any other identity simply cannot read the training data.
 
@@ -91,6 +95,7 @@ python 02_make_dataset.py    # <mlDatasetPolicy> -> <dataset> -> <datasetFragmen
 python 03_train.py           # scikit-learn, outside the CSE
 python 04_register_model.py  # <modelRepo> + <mlModel>
 python 05_deploy.py          # device <AE>, <modelDeploymentList>, <modelDeployment>
+#   ...then send the run command (mcmd = 1) that 05_deploy.py prints, with curl or Postman
 python 06_device.py          # retrieve model, infer, store result
 python 07_advanced.py        # two gaps in the specification
 ```
@@ -127,7 +132,7 @@ than guessed.
 | 03 | The CSE never trains and never infers. |
 | 04 | `vr`/`plf`/`mlt` are mandatory; exactly one of `mmd`/`mmu`. `mlModelSize` counts decoded bytes. |
 | 05 | `moid` is a resourceID, not a path. `mcmd` is write-only. The compatibility check only runs when `inr` resolves to a `<dataset>`. |
-| 06 | The device picks a runtime from a free-text `platform` string, and builds its input in `inputDescriptor` order. |
+| 06 | The device runs only once another application has set the deployment running (`mcmd` = 1, `mds` = 1) — it never sends the command itself. It picks a runtime from a free-text `platform` string, and builds its input in `inputDescriptor` order. |
 | 07 | A deployment does not grant the right to read the model (4103), and a platform the device does not know fails only in the field. |
 
 ---

@@ -138,6 +138,16 @@ def main():
                  deployment=deployment,
                  dataset_complete=complete, dataset_incomplete=incomplete)
     m.banner("Step 5 done")
+    print("  The model is deployed but NOT running (mds = 0). The device will not")
+    print("  run it until another application sends the run command -- an UPDATE")
+    print("  of the <modelDeployment> with modelCommand (mcmd) = 1. Send it yourself:")
+    print()
+    print(f'  curl -i -X PUT "{m.CSE_URL}/{deployment}" \\')
+    print(f'       -H "X-M2M-Origin: {m.ORIGIN}" -H "X-M2M-RI: run-1" -H "X-M2M-RVI: 3" \\')
+    print('       -H "Content-Type: application/json" -H "Accept: application/json" \\')
+    print("""       -d '{"m2m:dpm": {"mcmd": 1}}'""")
+    print()
+    print("  Expect X-M2M-RSC: 2004 and \"mds\": 1 in the body. (Postman works too.)")
     print("  Next: python 06_device.py")
 
 
