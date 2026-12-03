@@ -32,7 +32,7 @@ import onem2m as m
 
 def make_dataset(label, sources):
     """Create a policy over `sources` and return the <dataset> it produces."""
-    rn = m.unique(f"policy-{label}")
+    rn = f"policy-{label}"
     resp = m.create(m.CSE_BASE, m.TY["dsp"], {"m2m:dsp": {
         "rn": rn, "sri": sources, "dsfm": 1, "nvp": 1, "nrhd": 1000,
     }})
@@ -54,7 +54,7 @@ def main():
     # Self-registration: the AE has no identity yet, so From is empty and the
     # CSE assigns one. This is the one request in the lab that is not sent as
     # the administrator.
-    ae_rn = m.unique("room-device")
+    ae_rn = "room-device"
     resp = m.create(m.CSE_BASE, m.TY["ae"], {"m2m:ae": {
         "rn": ae_rn, "api": "Nroom.occupancy", "rr": False, "srv": ["3"],
     }}, origin="")
@@ -88,7 +88,7 @@ def main():
     print('  wrote {"co2": 642.0, "temp": 22.6} to infer-in')
 
     m.banner("Step 5e - create the <modelDeployment>")
-    dep_rn = m.unique("deploy")
+    dep_rn = "deploy-1"
     body = {"m2m:dpm": {"rn": dep_rn, "moid": model_ri,
                         "inr": infer_in, "our": infer_out}}
     print("  request body:")
@@ -116,14 +116,14 @@ def main():
 
     print("\n  (i) inputResource supplies every feature the model requires")
     ok = m.create(deploy_list, m.TY["dpm"], {"m2m:dpm": {
-        "rn": m.unique("deploy-ok"), "moid": model_ri,
+        "rn": "deploy-ok", "moid": model_ri,
         "inr": complete, "our": infer_out,
     }})
     print(f"      -> RSC {ok.rsc}  (expected 2001 CREATED)")
 
     print("\n  (ii) inputResource is missing 'co2'")
     rejected = m.create(deploy_list, m.TY["dpm"], {"m2m:dpm": {
-        "rn": m.unique("deploy-bad"), "moid": model_ri,
+        "rn": "deploy-bad", "moid": model_ri,
         "inr": incomplete, "our": infer_out,
     }})
     print(f"      -> RSC {rejected.rsc}  (expected 5207 NOT_ACCEPTABLE)")

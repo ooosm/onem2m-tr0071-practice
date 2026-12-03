@@ -62,7 +62,7 @@ def main():
     b64 = open(B64_PATH).read().strip()
 
     m.banner("Step 4a - create the <modelRepo>")
-    repo_rn = m.unique("model-repo")
+    repo_rn = "model-repo"
     resp = m.create(m.CSE_BASE, m.TY["mrp"], {"m2m:mrp": {"rn": repo_rn}})
     m.must(resp, "create <modelRepo>")
     m.show("<modelRepo> created", resp)
@@ -72,7 +72,7 @@ def main():
           f"   cbmo (currentByteOfModels) = {mrp['cbmo']}")
 
     m.banner("Step 4b - register the <mlModel>")
-    model_rn = m.unique("occupancy")
+    model_rn = "occupancy"
     body = {
         "m2m:mmd": {
             "rn": model_rn,
@@ -109,14 +109,14 @@ def main():
 
     m.banner("Step 4c - what the CSE refuses")
     bad = m.create(repo, m.TY["mmd"], {"m2m:mmd": {
-        "rn": m.unique("bad"), "vr": "1.0.0",
+        "rn": "bad-both", "vr": "1.0.0",
         "plf": "scikit-learn", "mlt": "regression",
         "mmd": b64, "mmu": "https://example.invalid/model.joblib",
     }})
     print(f"  sending BOTH mmd and mmu -> RSC {bad.rsc}")
     print(f"    {bad.raw[:160]}")
     bad2 = m.create(repo, m.TY["mmd"], {"m2m:mmd": {
-        "rn": m.unique("bad"), "vr": "1.0.0",
+        "rn": "bad-neither", "vr": "1.0.0",
         "plf": "scikit-learn", "mlt": "regression",
     }})
     print(f"  sending NEITHER               -> RSC {bad2.rsc}")

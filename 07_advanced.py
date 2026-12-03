@@ -27,7 +27,7 @@ def part_a(state):
     # TR-0071 clause 7.1.2.2 uses "tensorFlow" as its own example value for
     # platform, so this is not an invented string -- it is the one the
     # specification suggests.
-    rn = m.unique("tf-model")
+    rn = "tf-model"
     resp = m.create(repo, m.TY["mmd"], {"m2m:mmd": {
         "rn": rn, "vr": "1.0.0", "plf": "tensorFlow", "mlt": "regression",
         "dc": "The platform value TR-0071 itself gives as an example.",
@@ -38,7 +38,7 @@ def part_a(state):
     print(f"  registered <mlModel> with plf=tensorFlow   ri={other_ri}   RSC {resp.rsc}")
 
     dep = m.create(state["deploy_list"], m.TY["dpm"], {"m2m:dpm": {
-        "rn": m.unique("deploy-tf"), "moid": other_ri,
+        "rn": "deploy-tf", "moid": other_ri,
         "inr": state["infer_in"], "our": state["infer_out"],
     }})
     m.must(dep, "deploy the tensorFlow model")
@@ -77,7 +77,7 @@ def part_b(state):
         print("   goes unnoticed in real projects.)")
 
     m.banner("C. granting the device access, the oneM2M way")
-    acp_rn = m.unique("model-readers")
+    acp_rn = "model-readers"
     acp = m.create(m.CSE_BASE, m.TY["acp"], {"m2m:acp": {
         "rn": acp_rn,
         # acop is a bit sum: 1 create, 2 retrieve, 4 update, 8 delete,

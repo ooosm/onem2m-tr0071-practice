@@ -41,11 +41,7 @@ def main():
     print(f"  From: {m.ORIGIN}")
 
     # --- <container> x 3 ------------------------------------------------------
-    names = {
-        "co2": m.unique("co2"),
-        "temp": m.unique("temp"),
-        "people": m.unique("people"),
-    }
+    names = {"co2": "co2", "temp": "temp", "people": "people"}
     paths = {}
     for feature, rn in names.items():
         resp = m.create(m.CSE_BASE, m.TY["cnt"], {"m2m:cnt": {"rn": rn}})

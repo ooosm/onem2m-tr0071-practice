@@ -36,7 +36,7 @@ def main():
     (sources,) = m.need(state, "sources")
 
     m.banner("Step 2a - create the <mlDatasetPolicy>")
-    rn = m.unique("policy")
+    rn = "occupancy-policy"
     body = {
         "m2m:dsp": {
             "rn": rn,

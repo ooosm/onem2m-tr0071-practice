@@ -53,7 +53,7 @@ def main():
     m.banner("Step 6a - read the <modelDeployment>")
     dpm = m.must(m.retrieve(deployment), "retrieve <modelDeployment>",
                  expect="2000").body["m2m:dpm"]
-    print(f"  mds (modelStatus) = {dpm['mds']}  (0 = deployed)")
+    print(f"  mds (modelStatus) = {dpm['mds']}  (0 = deployed, 1 = running, 2 = stopped)")
     print(f"  moid = {dpm['moid']}")
     print("  (mcmd is never in a response -- modelCommand is write-only)")
 

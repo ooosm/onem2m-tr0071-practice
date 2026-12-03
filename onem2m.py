@@ -19,7 +19,6 @@ Always judge a response by X-M2M-RSC.
 
 import json
 import os
-import time
 import urllib.error
 import urllib.request
 
@@ -150,6 +149,13 @@ def must(resp, what, expect="2001"):
             f"\n[FAILED] {what}\n"
             f"  expected RSC {expect}, got {resp.rsc} (HTTP {resp.http_status})\n"
             f"  response: {resp.raw}\n"
+            + (
+                "\n  4105 means the resource already exists -- this step has been run\n"
+                "  before on this CSE. Remove everything the lab created and start over:\n"
+                "      python reset.py\n"
+                "      python 01_seed_data.py\n"
+                if resp.rsc == "4105" else ""
+            )
         )
     return resp
 
@@ -194,6 +200,3 @@ def show(label, resp):
         text = json.dumps(resp.body, ensure_ascii=False)
         print(f"    {text[:400]}{' ...' if len(text) > 400 else ''}")
 
-
-def unique(prefix):
-    return f"{prefix}-{int(time.time() * 1000) % 100000000:x}"

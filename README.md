@@ -95,6 +95,16 @@ python 06_device.py          # retrieve model, infer, store result
 python 07_advanced.py        # two gaps in the specification
 ```
 
+Resource names are fixed (`co2`, `model-repo`, `room-device`, ...) so what you
+see matches the slides. The flip side: a step run twice on the same CSE stops
+with RSC 4105 (already exists). To start over, remove everything the lab
+created and begin again from step 1:
+
+```bash
+python reset.py
+python 01_seed_data.py
+```
+
 One extra thing worth running:
 
 ```bash
@@ -102,8 +112,9 @@ python 06_device.py --wrong-order
 ```
 
 Swaps the two input features. Nothing raises, the CSE stores the answer with
-RSC 2001, and the number is wrong — 82 people in a room whose CO2 reads 642 ppm. This
-is why the input contract has to be declared rather than guessed.
+RSC 2001, and the number is wrong — a head count no meeting room could hold, from a CO2
+reading of 642 ppm. This is why the input contract has to be declared rather
+than guessed.
 
 ---
 
