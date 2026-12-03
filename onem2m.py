@@ -25,7 +25,7 @@ import urllib.request
 
 # --- Lab configuration -------------------------------------------------------
 # Override with environment variables if your CSE runs elsewhere.
-CSE_URL = os.environ.get("CSE_URL", "http://127.0.0.1:7579")
+CSE_URL = os.environ.get("CSE_URL", "http://127.0.0.1:7599")
 CSE_BASE = os.environ.get("CSE_BASE", "Mobius")
 
 # The originator used for every request in the main track.

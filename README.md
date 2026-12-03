@@ -40,13 +40,31 @@ temperature, and produces an estimate.
 ```bash
 git clone https://github.com/ooosm/onem2m-tr0071-practice
 cd onem2m-tr0071-practice
+```
+
+Install the packages into an isolated environment rather than your system
+Python. Pick one:
+
+```bash
+# venv -- built into Python; the environment is the .venv folder here
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+# conda -- installs its own Python; the environment lives under conda
+conda create -n tr0071 python=3.11 -y
+conda activate tr0071
 pip install -r requirements.txt
 ```
+
+Activate the environment in every new terminal, and run all seven scripts from
+the same one: `04_register_model.py` writes the scikit-learn version into the
+model's `platform`, and `06_device.py` only runs a model whose version it has.
 
 Point the scripts at your CSE:
 
 ```bash
-export CSE_URL=http://127.0.0.1:7579      # your CSE
+export CSE_URL=http://127.0.0.1:7599      # your CSE
 export CSE_BASE=Mobius                    # CSEBase resourceName
 export ONEM2M_ORIGIN=CAdmin               # the CSE administrator identity
 ```
@@ -77,14 +95,14 @@ python 06_device.py          # retrieve model, infer, store result
 python 07_advanced.py        # two gaps in the specification
 ```
 
-Two extra things worth running:
+One extra thing worth running:
 
 ```bash
 python 06_device.py --wrong-order
 ```
 
 Swaps the two input features. Nothing raises, the CSE stores the answer with
-RSC 2001, and the number is wrong — 82 people in a room whose CO2 says 4. This
+RSC 2001, and the number is wrong — 82 people in a room whose CO2 reads 642 ppm. This
 is why the input contract has to be declared rather than guessed.
 
 ---
