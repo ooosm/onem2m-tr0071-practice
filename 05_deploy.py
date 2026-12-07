@@ -4,6 +4,7 @@
       |_ infer-in   <container>              inputResource  (inr)
       |_ infer-out  <container>              outputResource (our)
       \\_ deployments <modelDeploymentList> (mdp)
+            |_ dep-sub  <subscription>          new deployment -> notify the device
             \\_ deploy-1 <modelDeployment> (dpm)  --moid--> <mlModel>
 
 <modelDeployment> attributes:
@@ -81,6 +82,19 @@ def main():
           f"   nrm (numberOfRunningModels) = {mdp['nrm']}"
           f"   nsm (numberOfStoppedModels) = {mdp['nsm']}")
 
+    m.banner("Step 5c' - subscribe to the list: tell the device about new deployments")
+    # notificationEventType 3 = "create of a direct child", and childResourceType
+    # 104 narrows it to <modelDeployment>. The notification goes to the device's
+    # own listener (06_device.py). It is not running yet, so the notification for
+    # the deployment created below is lost -- which is exactly why 06_device.py
+    # also RETRIEVEs the list when it starts.
+    sub_body = {"m2m:sub": {"rn": "dep-sub", "nu": [m.NOTIFY_URL],
+                            "enc": {"net": [3], "chty": [m.TY["dpm"]]}}}
+    print("  request body:")
+    print("   ", json.dumps(sub_body))
+    m.must(m.create(deploy_list, m.TY["sub"], sub_body), "create <subscription> on the list")
+    print(f"  created {deploy_list}/dep-sub   nu = {m.NOTIFY_URL}")
+
     m.banner("Step 5d - seed one inference input")
     m.must(m.create(infer_in, m.TY["cin"],
                     {"m2m:cin": {"con": {"co2": 642.0, "temp": 22.6}}}),
@@ -138,18 +152,23 @@ def main():
                  deployment=deployment,
                  dataset_complete=complete, dataset_incomplete=incomplete)
     m.banner("Step 5 done")
-    print("  The model is deployed but NOT running (mds = 0). The device will not")
-    print("  run it until another application sends the run command -- an UPDATE")
-    print("  of the <modelDeployment> with modelCommand (mcmd) = 1. Send it yourself:")
+    print("  The model is deployed but NOT running (mds = 0). Two things next:")
+    print()
+    print("  1. In this terminal, start the device and leave it running:")
+    print("         python 06_device.py")
+    print("     It finds this deployment by reading the list -- it missed the")
+    print("     notification, because it was not listening yet -- and waits.")
+    print()
+    print("  2. In a SECOND terminal, send the run command as another application")
+    print("     -- an UPDATE of the <modelDeployment> with modelCommand (mcmd) = 1:")
     print()
     print(f'  curl -i -X PUT "{m.CSE_URL}/{deployment}" \\')
     print(f'       -H "X-M2M-Origin: {m.ORIGIN}" -H "X-M2M-RI: run-1" -H "X-M2M-RVI: 3" \\')
     print('       -H "Content-Type: application/json" -H "Accept: application/json" \\')
     print("""       -d '{"m2m:dpm": {"mcmd": 1}}'""")
     print()
-    print("  Expect X-M2M-RSC: 2004 and \"mds\": 1 in the body. (Postman works too.)")
-    print("  Next: python 06_device.py")
-
+    print("  Expect X-M2M-RSC: 2004 and \"mds\": 1. The device reacts in the first")
+    print("  terminal. (Postman works too.)")
 
 if __name__ == "__main__":
     main()

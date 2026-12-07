@@ -37,6 +37,13 @@ CSE_BASE = os.environ.get("CSE_BASE", "Mobius")
 # The Advanced section of the course explores exactly that gap.
 ORIGIN = os.environ.get("ONEM2M_ORIGIN", "CAdmin")
 
+# Where the device (06_device.py) listens for notifications. 05_deploy.py puts
+# this URL in the <subscription> it creates, and 06_device.py listens on its port.
+# The CSE has to be able to reach it: 127.0.0.1 works when the CSE runs on this
+# machine. If the CSE runs elsewhere (another host, a container), set this to an
+# address of this machine that the CSE can reach.
+NOTIFY_URL = os.environ.get("DEVICE_NOTIFY_URL", "http://127.0.0.1:9000/noti")
+
 # Resource type numbers.
 # 1..23 are oneM2M standard. 101..107 are TR-0071 candidate types as implemented
 # by mobius4 -- these numbers are NOT standardised and may change.

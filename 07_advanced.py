@@ -45,8 +45,12 @@ def part_a(state):
     print(f"  deployed it                                        RSC {dep.rsc}")
     print("\n  The CSE accepted both. Nothing in oneM2M knows that the device")
     print("  cannot run tensorFlow -- the device finds out when it looks the")
-    print("  platform string up and finds nothing:")
+    print("  platform string up and finds nothing. Look at the terminal where")
+    print("  06_device.py is running: the list's subscription told it about this")
+    print("  deployment, and it printed")
     print("\n    [STOP] This device does not know how to run platform \"tensorFlow\".")
+    print("\n  (If the device was not running, start it: it finds the deployment")
+    print("   when it reads the list at start-up, and refuses it the same way.)")
     print("\n  A deployment that succeeds is not a deployment that will run.")
     return other_ri
 

@@ -94,11 +94,41 @@ python 01_seed_data.py       # 3 <container>s + 12 rounds of observations (~40 s
 python 02_make_dataset.py    # <mlDatasetPolicy> -> <dataset> -> <datasetFragment>
 python 03_train.py           # scikit-learn, outside the CSE
 python 04_register_model.py  # <modelRepo> + <mlModel>
-python 05_deploy.py          # device <AE>, <modelDeploymentList>, <modelDeployment>
-#   ...then send the run command (mcmd = 1) that 05_deploy.py prints, with curl or Postman
-python 06_device.py          # retrieve model, infer, store result
-python 07_advanced.py        # two gaps in the specification
+python 05_deploy.py          # device <AE>, list + <subscription>, <modelDeployment>
+python 06_device.py          # the device -- keeps running, waits for notifications
 ```
+
+Step 6 does not finish: it is the device, and it waits for notifications until
+you stop it with Ctrl+C. Leave it running in that terminal (A) and open a
+second one (B) for the rest:
+
+```bash
+# terminal B
+#   1. send the run command (mcmd = 1) that 05_deploy.py printed -- curl or Postman.
+#      Terminal A infers and stores the result.
+#   2. optional: write a new reading into infer-in; terminal A infers again.
+python 07_advanced.py        # two gaps in the specification (device still running)
+```
+
+### Where the device listens
+
+The device listens on `http://127.0.0.1:9000/noti`, and the CSE sends its
+notifications there. The CSE has to be able to reach that address:
+
+| Your mobius4 | What to do |
+|---|---|
+| Run from source on this machine (the usual setup) | Nothing — the default works. |
+| In Docker on this machine | `127.0.0.1` inside the container is the container itself. Use `export DEVICE_NOTIFY_URL=http://host.docker.internal:9000/noti` (Docker Desktop on macOS and Windows; on Linux start the container with `--add-host=host.docker.internal:host-gateway`, or use this machine's LAN IP). |
+| On another machine | `export DEVICE_NOTIFY_URL=http://<this machine's IP>:9000/noti`. Both machines must be on the same network, and this machine's firewall must let port 9000 in. |
+| Port 9000 already used here | Pick another port, e.g. `export DEVICE_NOTIFY_URL=http://127.0.0.1:9100/noti`. |
+
+Set it **before `05_deploy.py`**, and in **both** terminals: 05 writes the URL
+into the list's `<subscription>`, and 06 listens on its port and writes it into
+the subscriptions it creates. Changed it after step 5? Run `python reset.py` and
+start again from step 1.
+
+If the run command answers `2004` but the device terminal shows nothing, the
+CSE cannot reach this address — check the table above.
 
 Resource names are fixed (`co2`, `model-repo`, `room-device`, ...) so what you
 see matches the slides. The flip side: a step run twice on the same CSE stops
@@ -113,6 +143,7 @@ python 01_seed_data.py
 One extra thing worth running:
 
 ```bash
+# terminal A: stop the device with Ctrl+C, then
 python 06_device.py --wrong-order
 ```
 
@@ -131,8 +162,8 @@ than guessed.
 | 02 | You do not create a dataset — a policy does. `nrhd` is what asks for one. The CSE returns **one row per source instance**, not one per round; rebuilding rows is the client's job. |
 | 03 | The CSE never trains and never infers. |
 | 04 | `vr`/`plf`/`mlt` are mandatory; exactly one of `mmd`/`mmu`. `mlModelSize` counts decoded bytes. |
-| 05 | `moid` is a resourceID, not a path. `mcmd` is write-only. The compatibility check only runs when `inr` resolves to a `<dataset>`. |
-| 06 | The device runs only once another application has set the deployment running (`mcmd` = 1, `mds` = 1) — it never sends the command itself. It picks a runtime from a free-text `platform` string, and builds its input in `inputDescriptor` order. |
+| 05 | The device subscribes to its own deployment list. `moid` is a resourceID, not a path. `mcmd` is write-only. The compatibility check only runs when `inr` resolves to a `<dataset>`. |
+| 06 | The device learns about deployments and commands from notifications, and reads the list at start-up for anything it missed. It runs only once another application has set the deployment running (`mcmd` = 1, `mds` = 1) — it never sends the command itself. It picks a runtime from a free-text `platform` string, and builds its input in `inputDescriptor` order. |
 | 07 | A deployment does not grant the right to read the model (4103), and a platform the device does not know fails only in the field. |
 
 ---
